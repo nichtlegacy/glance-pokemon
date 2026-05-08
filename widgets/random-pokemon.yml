@@ -48,12 +48,17 @@
       {{ $minID = $maxID }}
       {{ $maxID = $swap }}
     {{ end }}
-    {{ $randomStatus := 200 }}
     {{ $pokemonId := $minID }}
     {{ if ne $minID $maxID }}
-      {{ $random := newRequest (concat "https://www.randomnumberapi.com/api/v1.0/random?min=" (printf "%d" $minID) "&max=" (printf "%d" $maxID) "&count=1") | getResponse }}
-      {{ $randomStatus = $random.Response.StatusCode }}
-      {{ $pokemonId = $random.JSON.Int "0" }}
+      {{ $rangeSize := add (sub $maxID $minID) 1 }}
+      {{ $timeSeed := add
+        (mul now.YearDay 86400)
+        (add
+          (mul now.Hour 3600)
+          (add (mul now.Minute 60) now.Second)
+        )
+      }}
+      {{ $pokemonId = add $minID (mod $timeSeed $rangeSize) }}
     {{ end }}
 
     <style>
@@ -540,19 +545,7 @@
       .accent-secondary-unknown{--pokemon-accent-secondary:rgba(107,114,128,0.22)}
     </style>
 
-    {{ if ne $randomStatus 200 }}
-      <div class="text-center margin-block-3">
-        <div class="color-negative size-h4">Random Pokédex unavailable</div>
-        <div class="color-subdue size-h6">A random Pokémon ID could not be generated right now.</div>
-        <div class="color-subdue size-h6">HTTP {{ $randomStatus }}</div>
-      </div>
-    {{ else if le $pokemonId 0 }}
-      <div class="text-center margin-block-3">
-        <div class="color-primary size-h4">No Pokémon returned</div>
-        <div class="color-subdue size-h6">The random ID service responded successfully, but no usable Pokémon ID was returned.</div>
-      </div>
-    {{ end }}
-    {{ if and (eq $randomStatus 200) (gt $pokemonId 0) }}
+    {{ if gt $pokemonId 0 }}
       {{ $pokemon := newRequest (concat "https://pokeapi.co/api/v2/pokemon/" (printf "%d" $pokemonId)) | getResponse }}
       {{ if eq $pokemon.Response.StatusCode 200 }}
         {{ $species := newRequest (concat "https://pokeapi.co/api/v2/pokemon-species/" (printf "%d" $pokemonId)) | getResponse }}
@@ -959,4 +952,9 @@
           <div class="color-subdue size-h6">{{ $pokemon.Response.Status }}</div>
         </div>
       {{ end }}
+    {{ else }}
+      <div class="text-center margin-block-3">
+        <div class="color-negative size-h4">Random Pokémon unavailable</div>
+        <div class="color-subdue size-h6">No usable Pokédex number could be derived from the configured range.</div>
+      </div>
     {{ end }}
