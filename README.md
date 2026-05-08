@@ -7,7 +7,6 @@
 <p align="center">
   <a href="https://github.com/glanceapp/glance"><img src="https://img.shields.io/badge/Glance-custom--api-111827?style=flat-square" alt="Glance custom-api"></a>
   <a href="https://pokeapi.co"><img src="https://img.shields.io/badge/Source-Pok%C3%A9API-ef4444?style=flat-square" alt="Data source PokéAPI"></a>
-  <a href="https://randomnumberapi.com"><img src="https://img.shields.io/badge/Source-RandomNumberAPI-2563eb?style=flat-square" alt="Random number source"></a>
   <img src="https://img.shields.io/badge/Format-YAML-ef4444?style=flat-square&logo=yaml&logoColor=white" alt="YAML">
   <img src="https://img.shields.io/badge/License-MIT-22c55e?style=flat-square" alt="MIT License">
 </p>
@@ -54,14 +53,14 @@
 
 The widget is designed for a compact sidebar-style Glance placement and renders directly from public APIs without any additional backend or local service:
 
-- random Pokemon selection through `randomnumberapi.com`
+- native time-based pseudo-random Pokemon selection inside the Glance template
 - Pokemon data and artwork from [PokeAPI](https://pokeapi.co)
 - type-aware gradient accents around the artwork
-- built-in fallbacks for random ID errors, Pokemon lookup errors, and missing artwork
+- built-in fallbacks for Pokemon lookup errors and missing artwork
 
 ### Data Flow
 
-1. Glance requests a random Pokemon ID from `randomnumberapi.com`.
+1. Glance derives a time-based pseudo-random Pokemon ID inside the template from the current day-of-year plus the current hour, minute, and second within the configured Pokédex range.
 2. The widget loads the Pokemon record from `https://pokeapi.co/api/v2/pokemon/<id>`.
 3. It loads the species record from `https://pokeapi.co/api/v2/pokemon-species/<id>`.
 4. The template renders artwork, type colors, stats, physical attributes, optional `Legendary` or `Mythical` badges, the configured display language, and localized species names in a native Glance hover popover.
@@ -221,8 +220,9 @@ Hovering the artwork opens a separate native Glance HTML popover for visual deta
 ### Behavior Notes
 
 - the widget is tuned for a `small` Glance column
-- each refresh selects a new random Pokemon and caches the result for `5m`
+- each refresh derives a new time-based pseudo-random Pokemon from the current day-of-year plus the current hour, minute, and second, then caches the result for `5m`
 - the selection range can be limited with `min-id` and `max-id`
+- the selection is deterministic for a given point in time, so repeats can happen more often than with a true random source
 - the visible Pokemon name follows `options.language`, defaulting to English
 - hovering the Pokemon name opens a native Glance popover with the English species name and Pokédex number centered at the top, then flags plus localized language labels on the left and localized names on the right
 - hovering the artwork opens a second popover with alternate sprite versions and a localized Pokédex entry
@@ -241,9 +241,6 @@ Hovering the artwork opens a separate native Glance HTML popover for visual deta
 
 - **Pokemon data:** [`PokeAPI`](https://pokeapi.co)  
   Pokemon details, artwork references, species metadata, and type information.
-
-- **Random ID source:** [`Random Number API`](https://randomnumberapi.com)  
-  Used to select the random Pokedex number for each refresh.
 
 - **Original widget inspiration:** `KintsugiUwU` on Discord (`kintsugiuwu`)  
   Credit for the original random Pokemon widget concept this version was built from.
